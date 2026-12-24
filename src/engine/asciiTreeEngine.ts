@@ -63,15 +63,15 @@ interface WoodchipSpark {
   isLabel?: boolean;
 }
 
-// Natural comic munching timeline for our Polish Bóbr sitting beside the Christmas tree:
-// Frame 0: wide open buck teeth, Frame 1: CHOMP!, Frame 2: puffed chewing cheeks, Frame 3: goofy grin
-const BOBR_CYCLE: readonly { frame: number; dur: number; chomp?: boolean }[] = [
-  { frame: 0, dur: 0.56 },
-  { frame: 1, dur: 0.36, chomp: true },
-  { frame: 2, dur: 0.42 },
-  { frame: 1, dur: 0.3, chomp: true },
-  { frame: 2, dur: 0.44 },
-  { frame: 3, dur: 0.96 },
+// Reluctant, deadpan grumpy holiday wave cadence for our Polish Bóbr:
+// Frame 0: glaring arms down, Frame 1: paw raised slightly, Frame 2: reluctant wave out, Frame 3: grumpy wave back
+const BOBR_CYCLE: readonly { frame: number; dur: number; wave?: boolean }[] = [
+  { frame: 0, dur: 1.35 },
+  { frame: 1, dur: 0.34, wave: true },
+  { frame: 2, dur: 0.42, wave: true },
+  { frame: 3, dur: 0.38, wave: true },
+  { frame: 2, dur: 0.42, wave: true },
+  { frame: 1, dur: 0.32 },
 ];
 const BOBR_CYCLE_TOTAL = BOBR_CYCLE.reduce((acc, s) => acc + s.dur, 0);
 
@@ -148,7 +148,6 @@ export class AsciiTreeEngine {
   private bobrSheet: HTMLImageElement | null = null;
   private bobrReady = false;
   private bobrClock = 0;
-  private bobrLastStep = -1;
   private bobrBounce = 0;
   private bobrHitBox = { x: 0, y: 0, w: 0, h: 0 };
   private woodchips: WoodchipSpark[] = [];
@@ -231,7 +230,6 @@ export class AsciiTreeEngine {
     this.elapsed = 0;
     this.visualElapsed = 0;
     this.bobrClock = 0;
-    this.bobrLastStep = -1;
     this.bobrBounce = 0;
     this.woodchips = [];
     this.rotationRad = -0.35;
@@ -664,16 +662,16 @@ export class AsciiTreeEngine {
       const label =
         this.config.lang === 'pl'
           ? Math.random() < 0.5
-            ? 'Bóbr! 🪵'
-            : 'chrup! 🎄'
-          : 'chomp! 🪵';
+            ? 'ehh... Wesołych 😒'
+            : 'Bóbr! 🐾'
+          : 'meh... happy holidays 😒';
       this.woodchips.push({
         x: x + 4,
         y: y - 22,
         vx: (Math.random() - 0.5) * 10,
-        vy: -26,
+        vy: -24,
         life: 0,
-        maxLife: 1.05,
+        maxLife: 1.15,
         text: label,
         isLabel: true,
       });
@@ -1176,25 +1174,12 @@ export class AsciiTreeEngine {
       h: bobrCssH,
     };
 
-    // Burst tiny woodchips right on each CHOMP beat!
-    if (stepIdx !== this.bobrLastStep) {
-      this.bobrLastStep = stepIdx;
-      if (step.chomp && t > 5.8) {
-        this.spawnWoodchips(
-          anchorCssX - bobrCssW * 0.04,
-          anchorCssY - bobrCssH * 0.52,
-          4,
-          false,
-        );
-      }
-    }
-
-    // Subtle organic chomp squash + optional happy tap bounce
-    const chompSquash = step.chomp ? Math.sin(stepLocalU * Math.PI) * 0.032 : 0;
-    const tapHop = Math.sin(this.bobrBounce * Math.PI) * 11;
-    const scaleX = popScale * (1 + chompSquash);
-    const scaleY = popScale * (1 - chompSquash * 0.85);
-    const subtleTilt = step.chomp ? -0.025 * Math.sin(stepLocalU * Math.PI) : 0;
+    // Subtle reluctant wave sway + optional grumpy tap hop
+    const waveTilt = step.wave ? Math.sin(stepLocalU * Math.PI) * 0.022 : 0;
+    const tapHop = Math.sin(this.bobrBounce * Math.PI) * 9;
+    const scaleX = popScale;
+    const scaleY = popScale;
+    const subtleTilt = waveTilt;
 
     const pxX = anchorCssX * dpr;
     const pxY = anchorCssY * dpr;
